@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PaĹ‚ac â€“ Prolog</title>
+<style>
+body{margin:0;background:#111;color:#e8dfc7;font-family:Georgia,serif}
+.screen{display:none;min-height:100vh;padding:30px;box-sizing:border-box;text-align:center}
+.active{display:block}
+img.hero{max-width:90%;max-height:40vh;border:1px solid #555}
+.card{max-width:800px;margin:auto;background:#1b1b1b;padding:25px;border-radius:12px}
+input,button{padding:12px;margin:8px;border-radius:8px;border:none}
+button{cursor:pointer}
+.items{text-align:left;display:inline-block}
+.small{opacity:.8;font-size:.9em}
+</style>
+</head>
+<body>
+
+<div id="s1" class="screen active">
+<div class="card">
+<img class="hero" src="GRAFIKA_01_PALAC.jpg" alt="PaĹ‚ac">
+<h1>PAĹAC</h1>
+<h2>ZAMKNIÄTE DO ODWOĹANIA</h2>
+<p>Szanowni GoĹ›cie, wszystkie pokoje i terminy uroczystoĹ›ci pozostajÄ… obecnie zarezerwowane. WyjÄ…tek stanowiÄ… wyĹ‚Ä…cznie posiadacze specjalnych ZĹ‚otych BiletĂłw przyznanych podczas wydarzenia REBORN.</p>
+<input id="voucher" placeholder="Kod zaproszenia">
+<br>
+<button onclick="checkCode()">Kontynuuj</button>
+</div>
+</div>
+
+<div id="s2" class="screen">
+<div class="card">
+<img class="hero" src="GRAFIKA_02_KORYTARZ.jpg" alt="Korytarz">
+<h1>Witamy, GoĹ›ciu Specjalny</h1>
+<p>Twoje konto zostaĹ‚o zasilone kwotÄ… <b>20 PunktĂłw Rezerwacyjnych</b>.</p>
+<h3>PozostaĹ‚e punkty: <span id="points">20</span></h3>
+<div class="items">
+<label><input type="checkbox" value="12" data-name="Bilet WstÄ™pu na Wydarzenie"> Bilet WstÄ™pu â€“ 12 pkt</label><br>
+<label><input type="checkbox" value="8" data-name="Kolekcjonerskie Karty do Gry"> Karty Kolekcjonerskie â€“ 8 pkt</label><br>
+<label><input type="checkbox" value="5" data-name="Zestaw SĹ‚odyczy"> Zestaw SĹ‚odyczy â€“ 5 pkt</label><br>
+<label><input type="checkbox" value="2" data-name="PamiÄ…tkowa Wata Cukrowa"> Wata Cukrowa â€“ 2 pkt</label><br>
+</div><br>
+<button onclick="summary()">PrzejdĹş do zamĂłwienia</button>
+</div>
+</div>
+
+<div id="s3" class="screen">
+<div class="card">
+<img class="hero" src="GRAFIKA_03_ADMINISTRACJA.jpg" alt="Administracja">
+<h1>Potwierdzenie zamĂłwienia</h1>
+<div id="orderList"></div>
+<input id="email" type="email" placeholder="TwĂłj e-mail"><br>
+<p class="small">Docelowo tutaj podĹ‚Ä…cz EmailJS lub backend wysyĹ‚ajÄ…cy zamĂłwienie.</p>
+<button onclick="confirmOrder()">PotwierdĹş zamĂłwienie</button>
+</div>
+</div>
+
+<div id="s4" class="screen">
+<div class="card">
+<img class="hero" src="GRAFIKA_04_HOL.jpg" alt="Hol">
+<h1>DziÄ™kujemy</h1>
+<p>ZamĂłwienie zostaĹ‚o przyjÄ™te do realizacji.</p>
+<img class="hero" src="GRAFIKA_ZAMAZANY_EMAIL.png" alt="Kontakt"><br>
+<button onclick="show('s5')">ZatwierdĹş i zakoĹ„cz</button>
+</div>
+</div>
+
+<div id="s5" class="screen">
+<div class="card">
+<img id="endingImage" class="hero" src="OKO_01.jpg" alt="Epilog">
+<h2 id="endingText">Rejestracja zakoĹ„czona.</h2>
+<h1>WITAMY W PROLOGU</h1>
+</div>
+</div>
+
+<script>
+const validCode="PROLOGWESELA";
+let chosen=[];
+
+function show(id){
+ document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+ document.getElementById(id).classList.add('active');
+}
+
+function checkCode(){
+ if(document.getElementById('voucher').value===validCode) show('s2');
+ else alert('NieprawidĹ‚owy kod.');
+}
+
+document.querySelectorAll('#s2 input[type=checkbox]').forEach(cb=>{
+ cb.addEventListener('change',()=>{
+   let spent=0;
+   document.querySelectorAll('#s2 input[type=checkbox]:checked').forEach(x=>spent+=parseInt(x.value));
+   document.getElementById('points').textContent=20-spent;
+ });
+});
+
+function summary(){
+ let spent=0; chosen=[];
+ document.querySelectorAll('#s2 input[type=checkbox]:checked').forEach(x=>{
+   spent+=parseInt(x.value);
+   chosen.push(x.dataset.name);
+ });
+ if(spent>20){ alert('Przekroczono limit punktĂłw.'); return; }
+ document.getElementById('orderList').innerHTML=
+ '<p><b>Wybrane pozycje:</b><br>'+chosen.join('<br>')+'</p><p>PozostaĹ‚e punkty: '+(20-spent)+'</p>';
+ show('s3');
+}
+
+function confirmOrder(){
+ const email=document.getElementById('email').value;
+ console.log("ZamĂłwienie:",chosen,"Email:",email);
+ show('s4');
+}
+
+const imgs=["OKO_01.jpg","PALAC_NOC_01.jpg","OKO_02.jpg","KORYTARZ_01.jpg","OKO_03.jpg","PALAC_PIWNICA.jpg","OKO_04.jpg"];
+const txts=[
+"Rejestracja zakoĹ„czona.",
+"DziÄ™kujemy za zaufanie.",
+"Wszystkie przygotowania przebiegajÄ… zgodnie z planem.",
+"NiektĂłre drzwi pozostajÄ… zamkniÄ™te.",
+"Nie wszystkie pomieszczenia sÄ… dostÄ™pne dla goĹ›ci.",
+"Administracja zostaĹ‚a powiadomiona.",
+"Do zobaczenia w PaĹ‚acu."
+];
+let i=0;
+setInterval(()=>{
+ if(!document.getElementById('s5').classList.contains('active')) return;
+ i=(i+1)%imgs.length;
+ document.getElementById('endingImage').src=imgs[i];
+ document.getElementById('endingText').textContent=txts[i%txts.length];
+},3000);
+</script>
+</body>
+</html>
